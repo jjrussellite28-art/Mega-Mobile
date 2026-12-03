@@ -118,6 +118,7 @@ android {
     }
     externalNativeBuild { ndkBuild { path = file("src/main/jni/Android.mk") } }
     compileOptions { isCoreLibraryDesugaringEnabled = true }
+    packaging { resources { pickFirsts += listOf("META-INF/LICENSE.md", "META-INF/LICENSE", "META-INF/NOTICE.md", "META-INF/NOTICE", "META-INF/versions/9/OSGI-INF/MANIFEST.MF", "META-INF/DEPENDENCIES") } }
 }
 
 dependencies {
