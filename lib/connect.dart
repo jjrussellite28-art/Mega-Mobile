@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'link.dart';
 import 'theme.dart';
+import 'update.dart';
 
 // The Connect page: find your PC on the home Wi-Fi, type the 6-digit code shown on the PC, done.
 class ConnectPage extends StatefulWidget {
@@ -67,6 +68,8 @@ class _ConnectPageState extends State<ConnectPage> {
       ]),
       const SizedBox(height: 20),
       if (saved != null) _connected() else _pairing(),
+      const SizedBox(height: 16),
+      const UpdateCard(),
     ]);
   }
 

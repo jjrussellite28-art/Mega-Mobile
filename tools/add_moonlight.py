@@ -71,6 +71,11 @@ for e in app.iter('activity'):
     n = e.get('{%s}name' % A)
     if n == '.MainActivity':
         e.set('{%s}name' % A, 'com.megahubplus.mega_hub_app.MainActivity')
+ip = ET.SubElement(mr, 'uses-permission'); ip.set('{%s}name' % A, 'android.permission.REQUEST_INSTALL_PACKAGES')
+fp = ET.SubElement(app, 'provider'); fp.set('{%s}name' % A, 'androidx.core.content.FileProvider'); fp.set('{%s}authorities' % A, '${applicationId}.fileprovider'); fp.set('{%s}exported' % A, 'false'); fp.set('{%s}grantUriPermissions' % A, 'true')
+md = ET.SubElement(fp, 'meta-data'); md.set('{%s}name' % A, 'android.support.FILE_PROVIDER_PATHS'); md.set('{%s}resource' % A, '@xml/mega_update_paths')
+os.makedirs(MAIN + '/res/xml', exist_ok=True)
+open(MAIN + '/res/xml/mega_update_paths.xml', 'w').write('<?xml version="1.0" encoding="utf-8"?>\n<paths><cache-path name="update" path="update/"/></paths>\n')
 mine.write(mp, encoding='utf-8', xml_declaration=True)
 
 # the screen that opens Moonlight's PC list from Mega Mobile's Play on PC button
@@ -92,6 +97,20 @@ class MainActivity : FlutterActivity() {
             if (call.method == "open") {
                 startActivity(Intent().setClassName(this, "com.limelight.PcView"))
                 result.success(true)
+            } else if (call.method == "install") {
+                val url = call.argument<String>("url")!!
+                Thread {
+                    try {
+                        val f = java.io.File(cacheDir, "update/MegaMobile.apk")
+                        f.parentFile!!.mkdirs()
+                        java.net.URL(url).openStream().use { i -> f.outputStream().use { o -> i.copyTo(o) } }
+                        val uri = androidx.core.content.FileProvider.getUriForFile(this, "$packageName.fileprovider", f)
+                        runOnUiThread {
+                            startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK))
+                            result.success(true)
+                        }
+                    } catch (e: Exception) { runOnUiThread { result.error("fail", e.message, null) } }
+                }.start()
             } else result.notImplemented()
         }
     }

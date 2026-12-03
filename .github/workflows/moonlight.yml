@@ -27,6 +27,8 @@ jobs:
         run: git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/moonlight-stream/moonlight-android.git /tmp/ml
       - name: Add Moonlight to the app
         run: python3 tools/add_moonlight.py /tmp/ml
+      - name: This test app updates itself from its own release
+        run: sed -i "s#const String updateTag = 'Beta';#const String updateTag = 'Moonlight-Test';#" lib/update.dart
       - run: flutter pub get
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
