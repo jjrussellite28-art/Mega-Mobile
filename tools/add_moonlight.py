@@ -104,6 +104,7 @@ gp = APP + '/build.gradle.kts'
 if not os.path.exists(gp):
     gp = APP + '/build.gradle'
 g = open(gp).read()
+g = re.sub(r'compileSdk(Version)?\s*=\s*[^\n]+', 'compileSdk = 37', g)
 g = re.sub(r'namespace\s*=\s*"[^"]*"', 'namespace = "com.limelight"', g)
 g += '''
 
@@ -120,11 +121,11 @@ android {
 }
 
 dependencies {
-    implementation("org.bouncycastle:bcprov-jdk18on:1.80")
-    implementation("org.bouncycastle:bcpkix-jdk18on:1.80")
+    implementation("org.bouncycastle:bcprov-jdk18on:1.85.2")
+    implementation("org.bouncycastle:bcpkix-jdk18on:1.85")
     implementation("org.jcodec:jcodec:0.2.5")
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("org.jmdns:jmdns:3.5.9")
+    implementation("com.squareup.okhttp3:okhttp:5.5.0")
+    implementation("org.jmdns:jmdns:3.6.3")
     implementation("com.github.cgutman:ShieldControllerExtensions:1.0.1")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }
