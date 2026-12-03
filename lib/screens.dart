@@ -89,6 +89,21 @@ class _ScreensPageState extends State<ScreensPage> {
     if (yes == true) await _do('/screens/mode', {'mode': mode}, 'Switching to $nice…');
   }
 
+  Future<void> _resetLock() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Reset the screen lock?'),
+        content: const Text('This turns the lock off. Make a new one later on the PC (Settings > Screens > Screen lock).'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('Reset')),
+        ],
+      ),
+    );
+    if (yes == true) await _do('/screens/resetlock', {}, 'The lock is off.');
+  }
+
   Widget _modeCard(String mode, String title, String text, IconData icon) {
     final on = info != null && info!['mode'] == mode;
     return Expanded(
@@ -163,7 +178,13 @@ class _ScreensPageState extends State<ScreensPage> {
         if (loading && info == null) const Padding(padding: EdgeInsets.all(20), child: Center(child: CircularProgressIndicator())),
         if (info != null) ...[
           if (info!['locked'] == true)
-            const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Locked on the PC. Unlock it there to change modes.', style: TextStyle(color: Color(0xFFFFC27A), fontWeight: FontWeight.w700))),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Row(children: [
+                const Expanded(child: Text('Locked on the PC. Unlock it there, or reset it here.', style: TextStyle(color: Color(0xFFFFC27A), fontWeight: FontWeight.w700))),
+                TextButton(onPressed: busy ? null : _resetLock, child: const Text('Reset the lock')),
+              ]),
+            ),
           if (info!['pending'] == true)
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
