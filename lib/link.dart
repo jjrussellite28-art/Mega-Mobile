@@ -100,4 +100,22 @@ class Link {
     await sp.remove('token');
     await sp.remove('pc');
   }
+
+  /// Asks the PC something that needs the paired token (screens and so on). Returns the PC's answer, or null if it could not be reached.
+  static Future<Map<String, dynamic>?> call(String path, {Map<String, dynamic>? body}) async {
+    final s = await saved();
+    if (s == null) return null;
+    try {
+      final uri = Uri.parse('http://${s.host}:$kPort$path');
+      final h = {'X-Token': s.token};
+      final r = body == null
+          ? await http.get(uri, headers: h).timeout(const Duration(seconds: 4))
+          : await http.post(uri, headers: h, body: jsonEncode(body)).timeout(const Duration(seconds: 6));
+      final j = jsonDecode(r.body);
+      if (j is Map<String, dynamic>) { j['_status'] = r.statusCode; return j; }
+      return null;
+    } catch (_) {
+      return null;
+    }
+  }
 }
