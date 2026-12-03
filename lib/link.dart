@@ -20,30 +20,40 @@ class Saved {
 }
 
 class Link {
-  /// Looks through your home network for a PC running Mega Hub +.
+  /// What the last search looked at (shown to help when nothing is found).
+  static String lastInfo = '';
+
+  static bool _isPrivate(List<String> p) =>
+      p[0] == '10' || (p[0] == '192' && p[1] == '168') || (p[0] == '172' && int.tryParse(p[1]) != null && int.parse(p[1]) >= 16 && int.parse(p[1]) <= 31);
+
+  /// Looks through your home Wi-Fi for a PC running Mega Hub +. Mobile data is ignored.
   static Future<List<Pc>> find() async {
     final found = <Pc>[];
-    String? mine;
+    final bases = <String>{};
+    final seen = <String>[];
     for (final ni in await NetworkInterface.list(type: InternetAddressType.IPv4)) {
+      final n = ni.name.toLowerCase();
+      final mobile = n.startsWith('rmnet') || n.startsWith('ccmni') || n.startsWith('pdp') || n.startsWith('tun') || n.startsWith('dummy') || n.startsWith('v4-') || n.startsWith('clat');
       for (final a in ni.addresses) {
         final p = a.address.split('.');
-        if (a.isLoopback || p.length != 4) continue;
-        if (p[0] == '10' || (p[0] == '192' && p[1] == '168') || (p[0] == '172')) { mine = a.address; }
+        if (a.isLoopback || p.length != 4 || mobile) continue;
+        seen.add('${ni.name} ${a.address}');
+        if (_isPrivate(p)) bases.add('${p[0]}.${p[1]}.${p[2]}');
       }
     }
-    if (mine == null) return found;
-    final p = mine.split('.');
-    final base = '${p[0]}.${p[1]}.${p[2]}';
-    Future<void> probe(int i) async {
-      final ip = '$base.$i';
+    lastInfo = bases.isEmpty ? 'The phone is not on a home Wi-Fi network (mobile data does not count).' : 'Looked at ${bases.map((b) => '$b.x').join(', ')}';
+    Future<void> probe(String ip) async {
       try {
-        final r = await http.get(Uri.parse('http://$ip:$kPort/hello')).timeout(const Duration(milliseconds: 900));
+        final r = await http.get(Uri.parse('http://$ip:$kPort/hello')).timeout(const Duration(milliseconds: 1200));
         final j = jsonDecode(r.body);
-        if (j['app'] == 'MegaHubPlus') found.add(Pc(ip, '${j['pc']}'));
+        if (j['app'] == 'MegaHubPlus' && !found.any((f) => f.host == ip)) found.add(Pc(ip, '${j['pc']}'));
       } catch (_) {}
     }
-    for (var start = 1; start < 255; start += 64) {
-      await Future.wait([for (var i = start; i < start + 64 && i < 255; i++) probe(i)]);
+    for (final base in bases) {
+      for (var start = 1; start < 255; start += 64) {
+        await Future.wait([for (var i = start; i < start + 64 && i < 255; i++) probe('$base.$i')]);
+        if (found.isNotEmpty) break;
+      }
     }
     return found;
   }

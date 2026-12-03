@@ -13,7 +13,7 @@ class ConnectPage extends StatefulWidget {
 class _ConnectPageState extends State<ConnectPage> {
   Saved? saved;
   bool online = false;
-  bool searching = false, pairing = false, searched = false;
+  bool searching = false, pairing = false, searched = false, typeIt = false;
   List<Pc> pcs = [];
   Pc? chosen;
   String? problem;
@@ -103,10 +103,17 @@ class _ConnectPageState extends State<ConnectPage> {
           Glow(label: searching ? 'Looking…' : (searched ? 'Look again' : 'Find my PC'), onTap: _search, busy: searching),
           if (searched && pcs.isEmpty) ...[
             const SizedBox(height: 12),
-            const Text('No PC found. Type its address (shown in Mega Hub + › Settings › Network & Power › Phone app):', style: TextStyle(color: Color(0xCCFFFFFF))),
+            Text('No PC found. ${Link.lastInfo}', style: const TextStyle(color: Color(0xFFFFC27A), fontWeight: FontWeight.w600)),
+            const SizedBox(height: 6),
+            const Text('Check that Mega Hub + is open on the PC and that Windows allowed it on private networks (press Allow if it asks).', style: TextStyle(color: Color(0xCCFFFFFF))),
+          ],
+          if (searched && pcs.isEmpty || typeIt) ...[
+            const SizedBox(height: 10),
+            const Text('Or type the PC address (Mega Hub + › Settings › Network & Power › Phone app):', style: TextStyle(color: Color(0xCCFFFFFF))),
             const SizedBox(height: 8),
             TextField(controller: manual, keyboardType: TextInputType.number, decoration: const InputDecoration(border: OutlineInputBorder(), hintText: '192.168.1.20')),
-          ],
+          ] else
+            Align(alignment: Alignment.centerLeft, child: TextButton(onPressed: () => setState(() => typeIt = true), child: const Text('Type the address instead'))),
           for (final p in pcs)
             RadioListTile<Pc>(
               value: p, groupValue: chosen, onChanged: (v) => setState(() => chosen = v),
