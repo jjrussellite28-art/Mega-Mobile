@@ -17,3 +17,6 @@ Mega Mobile is free software under the GNU GPL v3 (see LICENSE).
 - **Flutter** and its packages (BSD-3-Clause).
 
 Not affiliated with, endorsed by or certified by any of the projects above.
+
+## Signing
+Test builds are signed with `tools/mega-mobile-test.keystore` (a public test key, password `android`) so each build installs over the last one. This is only for test builds; a store release would use a private key.

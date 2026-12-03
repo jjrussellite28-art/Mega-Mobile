@@ -31,6 +31,10 @@ jobs:
       - name: Add Moonlight streaming to the app
         run: python3 tools/add_moonlight.py /tmp/ml
       - run: flutter pub get
+      - name: Use the same signing key every build (so a new build installs over the old one)
+        run: |
+          mkdir -p ~/.android
+          cp tools/mega-mobile-test.keystore ~/.android/debug.keystore
       - name: Build the Android file
         run: flutter build apk --release
       - name: Publish to the Beta release
