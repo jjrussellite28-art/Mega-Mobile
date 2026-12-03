@@ -33,6 +33,8 @@ for d in sorted(os.listdir(src + '/res')):
     od = MAIN + '/res/' + d
     os.makedirs(od, exist_ok=True)
     for f in os.listdir(sd):
+        if 'ic_launcher' in f:
+            continue   # Mega Mobile keeps its own app icon, never Moonlight's
         t = od + '/' + (('ml_' + f) if d.startswith('values') else f)
         if d.startswith('mipmap') and os.path.exists(t):
             continue
