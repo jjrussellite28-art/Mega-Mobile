@@ -131,3 +131,8 @@ dependencies {
 '''
 open(gp, 'w').write(g)
 print('Moonlight added')
+
+# one of Moonlight's libraries is hosted on JitPack
+for rp in ('android/build.gradle.kts', 'android/build.gradle'):
+    if os.path.exists(rp):
+        open(rp, 'a').write('\nallprojects {\n    repositories {\n        maven { url = uri("https://jitpack.io") }\n    }\n}\n' if rp.endswith('.kts') else '\nallprojects {\n    repositories {\n        maven { url "https://jitpack.io" }\n    }\n}\n')
