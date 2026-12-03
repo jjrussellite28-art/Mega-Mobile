@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'connect.dart';
+import 'remote.dart';
 import 'theme.dart';
 
 // Mega Mobile: the companion app for Mega Hub + (one app for Android and Apple).
@@ -40,7 +41,7 @@ class _HomeState extends State<Home> {
     final pages = <Widget>[
       const ConnectPage(),
       const SoonPage(icon: Icons.sports_esports_rounded, title: 'Games', text: 'Your PC games here. Tap one to launch it on your PC or TV.'),
-      const SoonPage(icon: Icons.cast_connected_rounded, title: 'Remote play', text: 'Play your PC on this screen in 1080p.'),
+      const RemotePage(),
     ];
     return Scaffold(
       body: Container(
