@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -31,3 +31,9 @@ jobs:
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with: { name: MegaMobile-moonlight-test, path: build/app/outputs/flutter-apk/app-release.apk }
+      - name: Publish the test app to its own release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk MegaMobile-MoonlightTest.apk
+          gh release view Moonlight-Test >/dev/null 2>&1 || gh release create Moonlight-Test --prerelease --title "Moonlight test" --notes "Test build: Mega Mobile with Moonlight streaming built in. Not the normal app."
+          gh release upload Moonlight-Test MegaMobile-MoonlightTest.apk --clobber
