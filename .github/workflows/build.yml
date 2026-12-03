@@ -20,15 +20,22 @@ jobs:
         with: { channel: stable }
       - name: Create the Android and Apple project folders
         run: flutter create --platforms=android,ios --org com.megahubplus --project-name mega_hub_app .
+      - name: Allow network use on the home Wi-Fi and set the app name
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application android:usesCleartextTraffic="true"#' $M
+          sed -i 's#android:label="[^"]*"#android:label="Mega Mobile"#' $M
+          grep -n "INTERNET\|Cleartext\|label" $M
       - run: flutter pub get
       - name: Build the Android file
         run: flutter build apk --release
       - name: Publish to the Beta release
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          cp build/app/outputs/flutter-apk/app-release.apk MegaHubPlus-App.apk
-          gh release view Beta >/dev/null 2>&1 || gh release create Beta --prerelease --title "Beta" --notes "Latest test build of the Mega Hub + app."
-          gh release upload Beta MegaHubPlus-App.apk --clobber
+          cp build/app/outputs/flutter-apk/app-release.apk MegaMobile.apk
+          gh release view Beta >/dev/null 2>&1 || gh release create Beta --prerelease --title "Beta" --notes "Latest test build of Mega Mobile."
+          gh release upload Beta MegaMobile.apk --clobber
+          gh release delete-asset Beta MegaHubPlus-App.apk -y 2>/dev/null || true
 
   ios:
     name: Apple app (iPhone and iPad, unsigned build check)
@@ -39,6 +46,13 @@ jobs:
         with: { channel: stable }
       - name: Create the Android and Apple project folders
         run: flutter create --platforms=android,ios --org com.megahubplus --project-name mega_hub_app .
+      - name: Allow local network use and set the app name
+        run: |
+          P=ios/Runner/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSLocalNetworkUsageDescription string Mega Mobile finds your PC on your home Wi-Fi." $P
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" $P
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" $P
+          /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName Mega Mobile" $P
       - run: flutter pub get
       - name: Build the Apple app (no signing, proves it compiles)
         run: flutter build ios --release --no-codesign

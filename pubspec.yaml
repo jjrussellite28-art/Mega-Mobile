@@ -1,7 +1,7 @@
 name: mega_hub_app
-description: Mega Hub + companion app for phones and tablets (Android and Apple).
+description: Mega Mobile, the companion app for Mega Hub + (Android and Apple).
 publish_to: "none"
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  http: ^1.2.0
+  shared_preferences: ^2.2.0
 
 flutter:
   uses-material-design: true

@@ -1,22 +1,25 @@
 import 'package:flutter/material.dart';
 
-// Mega Hub + companion app: one app for Android phones, iPhones and tablets.
-// This is the fresh starting point: three tabs (Remote, Games, Settings). Nothing is connected to the PC yet.
-void main() => runApp(const MegaHubApp());
+import 'connect.dart';
+import 'theme.dart';
 
-class MegaHubApp extends StatelessWidget {
-  const MegaHubApp({super.key});
+// Mega Mobile: the companion app for Mega Hub + (one app for Android and Apple).
+void main() => runApp(const MegaMobile());
+
+class MegaMobile extends StatelessWidget {
+  const MegaMobile({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Mega Hub +',
+      title: 'Mega Mobile',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFF070E19),
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF3FE0D0), brightness: Brightness.dark),
+        scaffoldBackgroundColor: Neon.bg,
+        colorScheme: ColorScheme.fromSeed(seedColor: Neon.teal, brightness: Brightness.dark),
+        fontFamily: 'Roboto',
       ),
       home: const Home(),
     );
@@ -32,47 +35,57 @@ class Home extends StatefulWidget {
 class _HomeState extends State<Home> {
   int tab = 0;
 
-  static const _pages = <Widget>[
-    _Placeholder(icon: Icons.settings_remote, title: 'Remote', text: 'Connect to your PC and play from here. Coming next.'),
-    _Placeholder(icon: Icons.sports_esports, title: 'Games', text: 'Your PC games. Tap one to launch it on your PC or TV. Coming next.'),
-    _Placeholder(icon: Icons.tune, title: 'Settings', text: 'Pairing, picture quality and updates. Coming next.'),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final pages = <Widget>[
+      const ConnectPage(),
+      const SoonPage(icon: Icons.sports_esports_rounded, title: 'Games', text: 'Your PC games here. Tap one to launch it on your PC or TV.'),
+      const SoonPage(icon: Icons.cast_connected_rounded, title: 'Remote play', text: 'Play your PC on this screen in 1080p.'),
+    ];
     return Scaffold(
-      appBar: AppBar(title: const Text('Mega Hub +'), backgroundColor: const Color(0xFF0B1830)),
-      body: SafeArea(child: _pages[tab]),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: tab,
-        onDestinationSelected: (i) => setState(() => tab = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.settings_remote), label: 'Remote'),
-          NavigationDestination(icon: Icon(Icons.sports_esports), label: 'Games'),
-          NavigationDestination(icon: Icon(Icons.tune), label: 'Settings'),
-        ],
+      body: Container(
+        decoration: const BoxDecoration(gradient: Neon.backdrop),
+        child: SafeArea(child: AnimatedSwitcher(duration: const Duration(milliseconds: 250), child: KeyedSubtree(key: ValueKey(tab), child: pages[tab]))),
+      ),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(color: Color(0xE60B1830), border: Border(top: BorderSide(color: Color(0x338BC4FF)))),
+        child: NavigationBar(
+          backgroundColor: Colors.transparent,
+          indicatorColor: const Color(0x333FE0D0),
+          selectedIndex: tab,
+          onDestinationSelected: (i) => setState(() => tab = i),
+          destinations: const [
+            NavigationDestination(icon: Icon(Icons.wifi_tethering_rounded), label: 'Connect'),
+            NavigationDestination(icon: Icon(Icons.sports_esports_rounded), label: 'Games'),
+            NavigationDestination(icon: Icon(Icons.cast_connected_rounded), label: 'Remote'),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _Placeholder extends StatelessWidget {
+class SoonPage extends StatelessWidget {
   final IconData icon;
   final String title, text;
-  const _Placeholder({required this.icon, required this.title, required this.text});
+  const SoonPage({super.key, required this.icon, required this.title, required this.text});
 
   @override
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Icon(icon, size: 72, color: const Color(0xFF3FE0D0)),
-          const SizedBox(height: 16),
-          Text(title, style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: 8),
-          Text(text, textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodyLarge),
-        ]),
+        padding: const EdgeInsets.all(28),
+        child: Glass(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 64, color: Neon.teal),
+            const SizedBox(height: 14),
+            Text(title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 8),
+            Text(text, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, color: Color(0xCCFFFFFF))),
+            const SizedBox(height: 14),
+            const Text('Coming soon', style: TextStyle(color: Neon.teal, fontWeight: FontWeight.w600)),
+          ]),
+        ),
       ),
     );
   }
