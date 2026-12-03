@@ -1,0 +1,44 @@
+name: Build apps
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    name: Android app (.apk)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - name: Create the Android and Apple project folders
+        run: flutter create --platforms=android,ios --org com.megahubplus --project-name mega_hub_app .
+      - run: flutter pub get
+      - name: Build the Android file
+        run: flutter build apk --release
+      - name: Publish to the Beta release
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk MegaHubPlus-App.apk
+          gh release view Beta >/dev/null 2>&1 || gh release create Beta --prerelease --title "Beta" --notes "Latest test build of the Mega Hub + app."
+          gh release upload Beta MegaHubPlus-App.apk --clobber
+
+  ios:
+    name: Apple app (iPhone and iPad, unsigned build check)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - name: Create the Android and Apple project folders
+        run: flutter create --platforms=android,ios --org com.megahubplus --project-name mega_hub_app .
+      - run: flutter pub get
+      - name: Build the Apple app (no signing, proves it compiles)
+        run: flutter build ios --release --no-codesign
