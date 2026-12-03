@@ -164,6 +164,23 @@ class _ScreensPageState extends State<ScreensPage> {
         if (info != null) ...[
           if (info!['locked'] == true)
             const Padding(padding: EdgeInsets.only(bottom: 10), child: Text('Locked on the PC. Unlock it there to change modes.', style: TextStyle(color: Color(0xFFFFC27A), fontWeight: FontWeight.w700))),
+          if (info!['pending'] == true)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Glass(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Text('Keep these screens?', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  const Text('If you do nothing the PC goes back by itself in a few seconds.', style: TextStyle(color: Color(0xCCFFFFFF))),
+                  const SizedBox(height: 10),
+                  Row(children: [
+                    Expanded(child: Glow(label: 'Keep', onTap: () => _do('/screens/keep', {}, 'Kept.'))),
+                    const SizedBox(width: 12),
+                    TextButton(onPressed: () => _do('/screens/undo', {}, 'Went back.'), child: const Text('Go back')),
+                  ]),
+                ]),
+              ),
+            ),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             _modeCard('couch', 'Couch mode', 'Full screen, controller first.', Icons.weekend_rounded),
             const SizedBox(width: 12),
